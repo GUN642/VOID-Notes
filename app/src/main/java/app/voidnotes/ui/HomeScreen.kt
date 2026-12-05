@@ -32,6 +32,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.DriveFileMove
 import androidx.compose.material.icons.automirrored.outlined.NoteAdd
 import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.ArrowDownward
 import androidx.compose.material.icons.outlined.ArrowUpward
 import androidx.compose.material.icons.outlined.ContentCopy
@@ -357,6 +358,7 @@ fun TreeRow(
                 maxLines = 1, overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),
             )
+            TodoBadge(page, compact)
             if (!compact || hovered || selected) {
                 Box(Modifier.size(if (compact) 28.dp else 36.dp).clip(CircleShape).clickable { menu = true }, contentAlignment = Alignment.Center) {
                     Icon(Icons.Outlined.MoreHoriz, "Menü", Modifier.size(if (compact) 18.dp else 22.dp), tint = c.accent)
@@ -388,7 +390,11 @@ private fun RecentCard(vm: NotesViewModel, page: Page) {
         ) {
             DotGrid(Modifier.fillMaxWidth().height(30.dp), spacing = 10.dp, radius = 0.8.dp)
             Column(Modifier.padding(horizontal = 10.dp, vertical = 8.dp)) {
-                PageIcon(page, 20.dp)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    PageIcon(page, 20.dp)
+                    Spacer(Modifier.weight(1f))
+                    TodoBadge(page, compact = true)
+                }
                 Spacer(Modifier.height(4.dp))
                 Text(
                     page.displayTitle, color = c.text, maxLines = 2, overflow = TextOverflow.Ellipsis,
@@ -490,5 +496,40 @@ private fun greeting(): String {
         in 11..17 -> "Hallo"
         in 18..22 -> "Guten Abend"
         else -> "Gute Nacht"
+    }
+}
+
+/** Open checklist items of a page (count of unchecked boxes, total boxes). */
+fun todoCount(page: Page): Pair<Int, Int> {
+    val todos = page.blocks.filter { it.type == app.voidnotes.data.BlockType.TODO && it.text.isNotBlank() }
+    return todos.count { !it.checked } to todos.size
+}
+
+/** Small badge: how many checklist items are still open (or a quiet ✓ when everything is done). */
+@Composable
+fun TodoBadge(page: Page, compact: Boolean) {
+    val c = VoidTheme.colors
+    val (open, total) = todoCount(page)
+    if (total == 0) return
+    if (open == 0) {
+        Icon(
+            Icons.Outlined.Check, "Alles erledigt",
+            Modifier.padding(horizontal = 6.dp).size(if (compact) 14.dp else 16.dp),
+            tint = c.textMuted,
+        )
+        return
+    }
+    Row(
+        Modifier.padding(horizontal = 4.dp).clip(RoundedCornerShape(50))
+            .border(1.2.dp, c.accent, RoundedCornerShape(50))
+            .padding(horizontal = if (compact) 6.dp else 8.dp, vertical = 2.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.size(if (compact) 8.dp else 9.dp).border(1.4.dp, c.accent, RoundedCornerShape(2.dp)))
+        Spacer(Modifier.width(5.dp))
+        Text(
+            "$open", color = c.accent,
+            style = MaterialTheme.typography.labelMedium.copy(fontSize = if (compact) 11.sp else 12.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold),
+        )
     }
 }

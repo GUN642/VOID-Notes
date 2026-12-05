@@ -234,7 +234,15 @@ private fun WidgetBody(config: WidgetConfig, pages: Map<String, Page>, p: Palett
                                     page.displayTitle,
                                     style = TextStyle(color = ColorProvider(p.text), fontSize = titleSize, fontWeight = FontWeight.Medium),
                                     maxLines = 1,
+                                    modifier = GlanceModifier.defaultWeight(),
                                 )
+                                val open = page.blocks.count { it.type == app.voidnotes.data.BlockType.TODO && !it.checked && it.text.isNotBlank() }
+                                if (open > 0) {
+                                    Text(
+                                        "☐ $open",
+                                        style = TextStyle(color = ColorProvider(p.accent), fontSize = 12.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace),
+                                    )
+                                }
                             }
                         }
                         if (row.size < columns) {
